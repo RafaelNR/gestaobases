@@ -63,7 +63,7 @@ let ServerSetup = class ServerSetup {
     }
     async start() {
         try {
-            await this.app.listen(process.env.PORT_HTTP || 5000, process.env.IP || '127.0.0.1');
+            await this.app.listen(process.env.PORT || 5000, process.env.IP || '127.0.0.1');
             this.logger.verbose('SERVER RODANDO...');
         // this.logger.verbose('Test verbose message');
         // this.logger.debug('Test debug message');

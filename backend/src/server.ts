@@ -56,7 +56,7 @@ export class ServerSetup {
   public async start(): Promise<void> {
     try {
       await this.app.listen(
-        process.env.PORT_HTTP || 5000,
+        process.env.PORT || 5000,
         process.env.IP || '127.0.0.1'
       );
       this.logger.verbose('SERVER RODANDO...');
