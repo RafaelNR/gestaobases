@@ -36,7 +36,7 @@ process.on('uncaughtException', (error, origin)=>{
             await server.initHttp();
         }
         await server.start();
-        logger.verbose(`Server listening on port ${process.env.USE_HTTPS === 'true' ? 'HTTPS' : 'HTTP'}: ${process.env.PORT_HTTPS || process.env.PORT_HTTP || 5000}`);
+        logger.verbose(`Server listening on port ${process.env.USE_HTTPS === 'true' ? 'HTTPS' : 'HTTP'}: ${process.env.PORT || 5000}`);
         logger.verbose(`Server listening on DNS: ${process.env.DNS || ''}`);
         logger.verbose(`Server database host: ${process.env.DB_HOST}`);
         logger.verbose(`Server database: ${process.env.MYSQL_DB}`);

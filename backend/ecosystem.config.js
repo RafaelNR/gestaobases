@@ -24,8 +24,9 @@ module.exports = {
         DATABASE_URL: process.env.DATABASE_URL,
         // Server
         IP: process.env.IP,
-        PORT_HTTPS: process.env.PORT_HTTPS,
-        DNS_HTTPS: process.env.DNS_HTTPS,
+        PORT: process.env.PORT,
+        DNS: process.env.DNS,
+        USE_HTTPS: process.env.USE_HTTPS,
         // SSL
         SSL_KEY: process.env.SSL_KEY,
         SSL_CERT: process.env.SSL_CERT,
