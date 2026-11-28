@@ -30,9 +30,14 @@ process.on('uncaughtException', (error, origin)=>{
     const logger = new _common.Logger('InitServer');
     try {
         const server = new _server.ServerSetup();
-        await server.init();
+        if (process.env.USE_HTTPS === 'true') {
+            await server.initHttps();
+        } else {
+            await server.initHttp();
+        }
         await server.start();
-        logger.verbose(`Server listening on port HTTPS: ${process.env.PORT_HTTPS || 5001}`);
+        logger.verbose(`Server listening on port ${process.env.USE_HTTPS === 'true' ? 'HTTPS' : 'HTTP'}: ${process.env.PORT_HTTPS || process.env.PORT_HTTP || 5000}`);
+        logger.verbose(`Server listening on DNS: ${process.env.DNS || ''}`);
         logger.verbose(`Server database host: ${process.env.DB_HOST}`);
         logger.verbose(`Server database: ${process.env.MYSQL_DB}`);
         logger.verbose(`FRONT_END: ${process.env.FRONT_END}`);

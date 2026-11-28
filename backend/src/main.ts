@@ -2,7 +2,6 @@ import { ServerSetup } from './server';
 import { EventEmitter } from 'events';
 import { Logger } from '@nestjs/common';
 
-
 enum ExitStatus {
   Failure = 1,
   Success = 0,
@@ -32,10 +31,19 @@ process.on('uncaughtException', (error, origin) => {
   const logger = new Logger('InitServer');
   try {
     const server = new ServerSetup();
-    await server.init();
+
+    if (process.env.USE_HTTPS === 'true') {
+      await server.initHttps();
+    } else {
+      await server.initHttp();
+    }
+
     await server.start();
 
-    logger.verbose(`Server listening on port HTTPS: ${process.env.PORT_HTTPS || 5001}`);
+    logger.verbose(
+      `Server listening on port ${process.env.USE_HTTPS === 'true' ? 'HTTPS' : 'HTTP'}: ${process.env.PORT_HTTPS || process.env.PORT_HTTP || 5000}`
+    );
+    logger.verbose(`Server listening on DNS: ${process.env.DNS || ''}`);
     logger.verbose(`Server database host: ${process.env.DB_HOST}`);
     logger.verbose(`Server database: ${process.env.MYSQL_DB}`);
     logger.verbose(`FRONT_END: ${process.env.FRONT_END}`);
@@ -45,12 +53,12 @@ process.on('uncaughtException', (error, origin) => {
 
     logger.verbose(
       `ResourceUsage | ` +
-      `RSS: ${(mem.rss / 1024 / 1024).toFixed(2)} MB | ` +
-      `HeapUsed: ${(mem.heapUsed / 1024 / 1024).toFixed(2)} MB | ` +
-      `HeapTotal: ${(mem.heapTotal / 1024 / 1024).toFixed(2)} MB | ` +
-      `External: ${(mem.external / 1024 / 1024).toFixed(2)} MB | ` +
-      `CPU(user): ${(cpu.user / 1000).toFixed(2)} ms | ` +
-      `CPU(system): ${(cpu.system / 1000).toFixed(2)} ms`
+        `RSS: ${(mem.rss / 1024 / 1024).toFixed(2)} MB | ` +
+        `HeapUsed: ${(mem.heapUsed / 1024 / 1024).toFixed(2)} MB | ` +
+        `HeapTotal: ${(mem.heapTotal / 1024 / 1024).toFixed(2)} MB | ` +
+        `External: ${(mem.external / 1024 / 1024).toFixed(2)} MB | ` +
+        `CPU(user): ${(cpu.user / 1000).toFixed(2)} ms | ` +
+        `CPU(system): ${(cpu.system / 1000).toFixed(2)} ms`
     );
 
     const emitter = new EventEmitter();

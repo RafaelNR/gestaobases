@@ -19,7 +19,7 @@ function _interop_require_default(obj) {
     };
 }
 let ServerSetup = class ServerSetup {
-    async init() {
+    async initHttps() {
         const sslAvailable = process.env.SSL_KEY && process.env.SSL_CERT && _fs.default.existsSync(process.env.SSL_KEY) && _fs.default.existsSync(process.env.SSL_CERT);
         if (sslAvailable) {
             const httpsOptions = {
@@ -43,6 +43,19 @@ let ServerSetup = class ServerSetup {
         }
         (0, _globalconfig.applyGlobalConfig)(this.app);
     }
+    async initHttp() {
+        this.app = await _core.NestFactory.create(_appmodule.AppModule, {
+            logger: [
+                'error',
+                'warn',
+                'verbose',
+                'log'
+            ],
+            rawBody: true
+        });
+        this.logger.log('HTTP mode: Servidor controlado pelo Nginx ou Apache ✅');
+        (0, _globalconfig.applyGlobalConfig)(this.app);
+    }
     async close() {
         if (this.app) {
             this.app?.close();
@@ -50,8 +63,8 @@ let ServerSetup = class ServerSetup {
     }
     async start() {
         try {
-            await this.app.listen(process.env.PORT_HTTPS || 5000);
-            this.logger.verbose('HTTPS SERVER RODANDO...');
+            await this.app.listen(process.env.PORT_HTTP || 5000, process.env.IP || '127.0.0.1');
+            this.logger.verbose('SERVER RODANDO...');
         // this.logger.verbose('Test verbose message');
         // this.logger.debug('Test debug message');
         // this.logger.log('Test log message');

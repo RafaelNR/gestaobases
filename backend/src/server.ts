@@ -8,7 +8,7 @@ export class ServerSetup {
   public app!: INestApplication;
   private readonly logger = new Logger('ServerSetup');
 
-  public async init(): Promise<void> {
+  public async initHttps(): Promise<void> {
     const sslAvailable =
       process.env.SSL_KEY &&
       process.env.SSL_CERT &&
@@ -37,6 +37,16 @@ export class ServerSetup {
     applyGlobalConfig(this.app);
   }
 
+  public async initHttp(): Promise<void> {
+    this.app = await NestFactory.create(AppModule, {
+      logger: ['error', 'warn', 'verbose', 'log'],
+      rawBody: true,
+    });
+    this.logger.log('HTTP mode: Servidor controlado pelo Nginx ou Apache ✅');
+
+    applyGlobalConfig(this.app);
+  }
+
   public async close(): Promise<void> {
     if (this.app) {
       this.app?.close();
@@ -45,8 +55,11 @@ export class ServerSetup {
 
   public async start(): Promise<void> {
     try {
-      await this.app.listen(process.env.PORT_HTTPS || 5000);
-      this.logger.verbose('HTTPS SERVER RODANDO...');
+      await this.app.listen(
+        process.env.PORT_HTTP || 5000,
+        process.env.IP || '127.0.0.1'
+      );
+      this.logger.verbose('SERVER RODANDO...');
 
       // this.logger.verbose('Test verbose message');
       // this.logger.debug('Test debug message');
