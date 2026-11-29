@@ -28,6 +28,13 @@ function _interop_require_default(obj) {
     };
 }
 function applyGlobalConfig(app) {
+    const expressApp = app;
+    // Atrás de reverse proxy (Nginx/Caddy). Só confia em X-Forwarded-* quando
+    // TRUST_PROXY define o nº de hops (>0); evita spoofing de IP em deploy direto.
+    const trustProxyHops = Number(process.env.TRUST_PROXY);
+    if (Number.isFinite(trustProxyHops) && trustProxyHops > 0) {
+        expressApp.set('trust proxy', trustProxyHops);
+    }
     app.useGlobalFilters(new _httpexception.HttpExceptionFilter(), new _prismaclientexceptionfilter.PrismaClientExceptionFilter(), new _prismaclientexceptionfilter.PrismaClientInitializationExceptionFilter(), new _prismaclientvalidationfilter.PrismaClientValidationFilter(), new _prismaclientexceptionfilter.PrismaClientUnknownRequestErrorExceptionFilter(), new _autorizationerror.ForbiddenExceptionFilter(), new _routenotfound.NotFoundErrorFilter(), new _zodexception.ZodFilter(), new _validateexception.ValidateFilter(), new _NotFound.NotFoundExceptionFilter(), new _Fileerrorfilter.DeleteFileOnErrorFilter(), new _multererror.MulterExceptionFilter());
     app.use(_helmet.HelmetMiddleware);
     app.use((0, _cookieparser.default)());

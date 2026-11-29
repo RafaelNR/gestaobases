@@ -21,8 +21,18 @@ import { HelmetMiddleware } from './common/middleware/helmet';
 import cookieParser from 'cookie-parser';
 import { MulterExceptionFilter } from './common/exceptions-filter/multer-error/multer-error';
 import { allowedOrigins } from './origins';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 export function applyGlobalConfig(app: INestApplication) {
+  const expressApp = app as NestExpressApplication;
+
+  // Atrás de reverse proxy (Nginx/Caddy). Só confia em X-Forwarded-* quando
+  // TRUST_PROXY define o nº de hops (>0); evita spoofing de IP em deploy direto.
+  const trustProxyHops = Number(process.env.TRUST_PROXY);
+  if (Number.isFinite(trustProxyHops) && trustProxyHops > 0) {
+    expressApp.set('trust proxy', trustProxyHops);
+  }
+
   app.useGlobalFilters(
     new HttpExceptionFilter(),
     new PrismaClientExceptionFilter(),

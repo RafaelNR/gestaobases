@@ -27,6 +27,7 @@ module.exports = {
         PORT: process.env.PORT,
         DNS: process.env.DNS,
         USE_HTTPS: process.env.USE_HTTPS,
+        TRUST_PROXY: process.env.TRUST_PROXY,
         // SSL
         SSL_KEY: process.env.SSL_KEY,
         SSL_CERT: process.env.SSL_CERT,
